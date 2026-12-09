@@ -1,4 +1,4 @@
-Skeleton for every hub and project `About.md`.
+Skeleton for every hub and project `ABOUT.md` (always in capitals).
 
 ```markdown
 ---
@@ -21,4 +21,4 @@ updated: <today, YYYY-MM-DD>
 - <YYYY-MM-DD> Not <option>, because <why>
 ```
 
-Leave `## Decisions` out until there is a first decision with its reason; the next save adds it.
+Leave `## Decisions` out until there is a first decision with its reason; the next `/done` adds it.
