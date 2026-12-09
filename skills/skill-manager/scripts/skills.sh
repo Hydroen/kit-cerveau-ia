@@ -5,7 +5,7 @@
 # through <folder>/.claude/skills. Each skill installed here keeps where it came from in <skill>/.source,
 # so update fetches it again. Removed skills are moved to ~/.cache/removed-skills, never deleted.
 #
-#   skills.sh available [<source>]                          what a source offers (default: the ai-sprint kit)
+#   skills.sh available [<source>]                          what a source offers (default: the kit-cerveau-ia kit)
 #   skills.sh install <source> [<skill>...|all] [--to <folder>] [--force]
 #   skills.sh list [--to <folder>]
 #   skills.sh update [<skill>...] [--to <folder>]
@@ -17,7 +17,7 @@
 # installed by this script (rerun with --force only to replace it), 4 not found.
 set -u
 
-KIT=Melvynx/ai-sprint-skills
+KIT=Melvynx/kit-cerveau-ia
 TRASH="$HOME/.cache/removed-skills"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

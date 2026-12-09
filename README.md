@@ -1,6 +1,6 @@
-# AI Sprint Skills
+# Kit Cerveau IA
 
-Les 3 skills gratuits du **Sprint IA** : donne un cerveau à ton agent. Tu les installes une fois, et Claude connaît qui tu es, range tout ton travail par projet, se branche à tes outils et apprend tes méthodes.
+Les 3 skills gratuits du **Kit Cerveau IA** : donne un cerveau à ton agent. Tu les installes une fois, et Claude connaît qui tu es, range tout ton travail par projet, se branche à tes outils et apprend tes méthodes.
 
 ## En 4 étapes
 
@@ -11,13 +11,13 @@ Tout se passe dans l'app [Claude](https://claude.ai/download), onglet **Code**. 
 Envoie juste cette phrase à Claude, il installe les skills tout seul :
 
 ```text
-Installe ces skills : https://github.com/Melvynx/ai-sprint-skills
+Installe ces skills : https://github.com/Melvynx/kit-cerveau-ia
 ```
 
 Tu as déjà Node.js ? Une seule commande dans ton terminal fait pareil :
 
 ```bash
-npx skills add Melvynx/ai-sprint-skills -g -a claude-code -s '*' -y
+npx skills add Melvynx/kit-cerveau-ia -g -a claude-code -s '*' -y
 ```
 
 ### 2. Crée ton brain
@@ -25,7 +25,7 @@ npx skills add Melvynx/ai-sprint-skills -g -a claude-code -s '*' -y
 Crée un dossier (par exemple `BrainIA`), ouvre-le dans Claude et envoie cette phrase :
 
 ```text
-Crée mon brain dans ce dossier avec ce skill : https://github.com/Melvynx/ai-sprint-skills/tree/main/skills/setup-brain
+Crée mon brain dans ce dossier avec ce skill : https://github.com/Melvynx/kit-cerveau-ia/tree/main/skills/setup-brain
 ```
 
 Claude te pose 10 questions (qui tu es, ton niveau, comment il doit bosser, tes projets en cours), puis il crée ton brain : un seul dossier où il range tout par projet, avec un `AGENTS.md` qui lui dit qui tu es et où tout se trouve. Il écrit aussi ta façon de travailler dans les règles de tous tes agents.
