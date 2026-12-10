@@ -10,6 +10,7 @@
 #   skills.sh list [--to <folder>]
 #   skills.sh update [<skill>...] [--to <folder>] [--yes]
 #   skills.sh remove <skill>... [--to <folder>]
+#   skills.sh link <skill>... [--to <folder>]               show Claude Code a skill made in place in .agents/skills
 #
 # <source>: skill names of the kit (connect-tool setup-brain), a GitHub repo (owner/repo), a GitHub link to a repo,
 # a folder or a SKILL.md (https://github.com/owner/repo/tree/main/skills/x), or a local folder.
@@ -46,19 +47,45 @@ fi
 
 skill_name() { local n; n="$(sed -n 's/^name: *//p' "$1/SKILL.md" | head -1 | tr -d "\"'")"; echo "${n:-$(basename "$1")}"; }
 describe() { sed -n 's/^description: *//p' "$1/SKILL.md" | head -1 | tr -d '"' | cut -c1-110; }
-same_dir() { [ "$(cd "$1" 2>/dev/null && pwd -P)" = "$(cd "$2" 2>/dev/null && pwd -P)" ]; }
+# a junction is seen as a link by Git Bash, so both tests also work on Windows
+same_dir() { [ -d "$1" ] && [ -d "$2" ] && { [ "$1" -ef "$2" ] || [ "$(cd "$1" && pwd -P)" = "$(cd "$2" && pwd -P)" ]; }; }
+
+# Windows (Git Bash): symbolic links need developer mode, and without it `ln -s` fails or silently copies.
+# A junction (mklink /J) needs no right, so folders are linked with junctions there, always to an absolute path.
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; *) WIN=0 ;; esac
+
+# link_dir <link> <target folder>: <link> opens <target>; an older link at <link> is replaced, a real folder never.
+link_dir() {
+  local lnk="$1" tgt="$2"
+  if [ -e "$lnk" ] && [ ! -L "$lnk" ]; then echo "not a link, left as is: $lnk" >&2; return 3; fi
+  if [ "$WIN" = 1 ]; then
+    tgt="$(cd "$(dirname "$lnk")" && cd "$tgt" && pwd)" || { echo "no folder $2" >&2; return 4; }
+    rm -f "$lnk"   # removes only the junction or link, never what it points to
+    MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$lnk")" "$(cygpath -w "$tgt")" >/dev/null 2>&1
+  else
+    ln -sfn "$tgt" "$lnk"
+  fi
+  [ -L "$lnk" ] && [ -d "$lnk" ] || { echo "cannot link $lnk to $2" >&2; return 1; }
+}
+
+# Git would follow the folder junction and track every skill twice: keep it out of the folder's git.
+ignore_claude_skills() {
+  [ "$WIN" = 1 ] && [ -d "$ROOT/.git" ] || return 0
+  grep -qxF '.claude/skills' "$ROOT/.gitignore" 2>/dev/null || printf '.claude/skills\n' >> "$ROOT/.gitignore"
+}
 
 # Makes Claude Code see DEST/<name>: nothing when CLAUDE already is (a link to) DEST, one link to the whole
-# folder for a brain or project that has none yet, otherwise one link per skill.
+# folder for a brain or project that has none yet, otherwise one link per skill. Checks that SKILL.md opens.
 link() {
   same_dir "$CLAUDE" "$DEST" && return
   if [ -n "$TO" ] && [ ! -e "$CLAUDE" ] && [ ! -L "$CLAUDE" ]; then
-    mkdir -p "$ROOT/.claude" && ln -s ../.agents/skills "$CLAUDE"
+    mkdir -p "$ROOT/.claude" && link_dir "$CLAUDE" ../.agents/skills && ignore_claude_skills || return
   elif [ -n "$TO" ]; then
-    ln -sfn "../../.agents/skills/$1" "$CLAUDE/$1"
+    link_dir "$CLAUDE/$1" "../../.agents/skills/$1" || return
   else
-    mkdir -p "$CLAUDE" && ln -sfn "$DEST/$1" "$CLAUDE/$1"
+    mkdir -p "$CLAUDE" && link_dir "$CLAUDE/$1" "$DEST/$1" || return
   fi
+  [ -f "$CLAUDE/$1/SKILL.md" ] || { echo "Claude Code cannot open $CLAUDE/$1/SKILL.md" >&2; return 1; }
 }
 unlink_claude() { [ -L "$CLAUDE/$1" ] && ! [ -e "$CLAUDE/$1" ] && rm -f "$CLAUDE/$1"; return 0; }
 stash() { mkdir -p "$TRASH" && mv "$DEST/$1" "$TRASH/$1-$(date +%Y%m%d-%H%M%S)"; }
@@ -211,5 +238,14 @@ case "$cmd" in
     done
     exit $status
     ;;
-  *) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  link)
+    [ $# -gt 0 ] || { echo "usage: skills.sh link <skill>... [--to <folder>]" >&2; exit 2; }
+    status=0
+    for n in "$@"; do
+      [ -f "$DEST/$n/SKILL.md" ] || { echo "missing=$n (no $DEST/$n/SKILL.md)" >&2; status=4; continue; }
+      if link "$n"; then echo "linked=$n -> $CLAUDE/$n"; else status=1; fi
+    done
+    exit $status
+    ;;
+  *) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -29,6 +29,6 @@ Run `<run> <command>`; check `--help` before a command you have not used. Auth: 
 Read before writing. Ask before anything that deletes, publishes, sends, or spends money. Docs: <url>.
 ```
 
-6. Link it for Claude Code: if `~/.claude/skills` is not already a link to `~/.agents/skills`, run `mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/<tool>-cli ~/.claude/skills/<tool>-cli`.
+6. Link it for Claude Code: if `~/.claude/skills` is not already a link to `~/.agents/skills`, run `mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/<tool>-cli ~/.claude/skills/<tool>-cli`. On Windows (`uname -s` starts with MINGW, MSYS or CYGWIN), `ln -s` fails without developer mode or silently copies in Git Bash: make a junction instead, `MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w ~/.claude/skills/<tool>-cli)" "$(cygpath -w ~/.agents/skills/<tool>-cli)"` (or in PowerShell `New-Item -ItemType Junction -Path ~\.claude\skills\<tool>-cli -Target ~\.agents\skills\<tool>-cli`); `bash ~/.agents/skills/skill-manager/scripts/skills.sh link <tool>-cli` does the right one on every system. Then check that `~/.claude/skills/<tool>-cli/SKILL.md` opens.
 
 Finish with three lines: what is connected (CLI and account), that a new session shows `/<tool>-cli`, and one thing to try now.
