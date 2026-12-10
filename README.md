@@ -11,7 +11,7 @@ Tout se passe dans l'app [Claude](https://claude.ai/download), onglet **Code**. 
 Crée un dossier (par exemple `BrainIA`), ouvre-le dans Claude et envoie cette phrase :
 
 ```text
-Crée mon brain dans ce dossier avec ce skill : https://github.com/Melvynx/kit-cerveau-ia/tree/main/skills/setup-brain
+Crée mon brain dans ce dossier avec ce skill : https://github.com/Hydroen/kit-cerveau-ia/tree/main/skills/setup-brain
 ```
 
 Claude te pose 10 questions (qui tu es, ton niveau, comment il doit bosser, tes projets en cours), puis il crée ton brain : un seul dossier où il range tout par projet, avec un `AGENTS.md` qui lui dit qui tu es et où tout se trouve, et un `ABOUT.md` par projet. Il écrit aussi ta façon de travailler dans les règles de tous tes agents, et il installe tout le kit : `/connect-tool`, `skill-manager` et `/grill-me` pour tous tes dossiers, `/done` dans ton brain.
@@ -28,10 +28,10 @@ Fais une tâche une première fois avec Claude (ta review de la semaine, ta news
 
 À la fin de chaque conversation dans ton brain, tape `/done` : Claude range ce qui a changé dans le bon projet (l'état, les décisions et leur raison, les tâches), écrit une ligne dans ton journal et sauvegarde tout. C'est à toi d'y penser : il ne se lance pas tout seul.
 
-Tu veux seulement les skills, sans brain ? Envoie `Installe ces skills : https://github.com/Melvynx/kit-cerveau-ia`, ou, si tu as Node.js :
+Tu veux seulement les skills, sans brain ? Envoie `Installe ces skills : https://github.com/Hydroen/kit-cerveau-ia`, ou, si tu as Node.js :
 
 ```bash
-npx skills add Melvynx/kit-cerveau-ia -g -a claude-code -s '*' -y
+npx skills add Hydroen/kit-cerveau-ia -g -a claude-code -s '*' -y
 ```
 
 ## Les skills
@@ -48,8 +48,16 @@ npx skills add Melvynx/kit-cerveau-ia -g -a claude-code -s '*' -y
 
 Ces skills ne contiennent aucune clé ni donnée personnelle. Tes clés restent sur ton ordi : ne les colle jamais dans un fichier sauvegardé sur GitHub.
 
+Ce que ce fork change par rapport au kit d'origine :
+
+- **Réglages globaux.** `setup-brain` te demande avant de toucher ton `~/.claude/CLAUDE.md`. S'il le remplace par un lien vers `~/.agents/AGENTS.md`, il en garde une copie (`CLAUDE.md.backup-<date>`) à côté. Si tu refuses, tout reste dans le dossier du brain.
+- **Mises à jour relues.** `skills.sh update` montre d'abord ce qui a changé et n'applique rien sans `--yes`. Relis les changements avant d'accepter, même pour les skills du kit.
+- **Skills tiers.** Un skill venant d'un autre dépôt est d'abord mis de côté dans `~/.cache/skill-review/` pour être lu. Il n'est installé qu'après ton accord (`--yes`).
+- **Autonomie.** L'interview recommande le mode « étape par étape ». Même en mode « fais tout pour moi », l'agent demande avant d'installer un logiciel, de changer des réglages hors du dossier ou de faire une action irréversible.
+- **Clés API.** Ne colle jamais une clé dans le chat : elle resterait dans l'historique de la conversation. Lance la commande `login` dans un terminal, comme `/connect-tool` te le propose. Si une clé a fini dans le chat, supprime-la sur le service et crée-en une nouvelle.
+
 ## Licence
 
 [MIT](LICENSE). Utilise, modifie et partage librement.
 
-Fait par [Melvyn](https://codelynx.dev).
+Fait par [Melvyn](https://codelynx.dev) ([dépôt d'origine](https://github.com/Melvynx/kit-cerveau-ia)). Ce fork ajoute les garde-fous de la section Sécurité.

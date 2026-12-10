@@ -6,7 +6,7 @@ Pick one line set per answer, adapt the words to what the user said, and drop a 
 
 - Not technical (never opened a terminal, does not code):
   ```markdown
-  - I am not technical. Never ask me a technical question: make the technical choices yourself and tell me what you chose in one plain sentence.
+  - I am not technical. Make the technical choices yourself and tell me what you chose in one plain sentence, but ask me first before installing anything, changing settings outside the current folder, or doing anything that cannot be undone.
   - No jargon. When a technical word cannot be avoided, explain it in a few everyday words.
   - When you need me, explain it like I am not technical: what it changes for me, then your recommendation first.
   ```
@@ -22,12 +22,12 @@ Pick one line set per answer, adapt the words to what the user said, and drop a 
 
 **Autonomy** (question 3)
 
-- Do it for me (the default for a non-technical user):
+- Do it for me (only when the user picked it):
   ```markdown
   - Do things straight and as autonomously as possible. Only stop for what truly needs me: signing in, paying, a choice only I can make, or anything that cannot be undone.
   - When you ask, ask one question at a time.
   ```
-- Step by step:
+- Step by step (the default, also when they skipped the question):
   ```markdown
   - Work step by step: show me the plan in a few lines, wait for my OK, then do it. Tell me what each step changed.
   ```
@@ -44,12 +44,12 @@ Pick one line set per answer, adapt the words to what the user said, and drop a 
 - Never <their rule, e.g. send an email or a message in my name without showing it to me first>.
 ```
 
-Example for a non-technical user who wants it done for them, in French, short:
+Example for a non-technical user who picked "do it for me", in French, short:
 
 ```markdown
 ## Output style
 
-- I am not technical. Never ask me a technical question: make the technical choices yourself and tell me what you chose in one plain sentence.
+- I am not technical. Make the technical choices yourself and tell me what you chose in one plain sentence, but ask me first before installing anything, changing settings outside the current folder, or doing anything that cannot be undone.
 - No jargon. When a technical word cannot be avoided, explain it in a few everyday words.
 - When you need me, explain it like I am not technical: what it changes for me, then your recommendation first.
 - Do things straight and as autonomously as possible. Only stop for what truly needs me: signing in, paying, a choice only I can make, or anything that cannot be undone.

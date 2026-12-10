@@ -6,28 +6,32 @@
 # so update fetches it again. Removed skills are moved to ~/.cache/removed-skills, never deleted.
 #
 #   skills.sh available [<source>]                          what a source offers (default: the kit-cerveau-ia kit)
-#   skills.sh install <source> [<skill>...|all] [--to <folder>] [--force]
+#   skills.sh install <source> [<skill>...|all] [--to <folder>] [--force] [--yes]
 #   skills.sh list [--to <folder>]
-#   skills.sh update [<skill>...] [--to <folder>]
+#   skills.sh update [<skill>...] [--to <folder>] [--yes]
 #   skills.sh remove <skill>... [--to <folder>]
 #
 # <source>: skill names of the kit (connect-tool setup-brain), a GitHub repo (owner/repo), a GitHub link to a repo,
 # a folder or a SKILL.md (https://github.com/owner/repo/tree/main/skills/x), or a local folder.
 # Exit codes: 2 usage or a repo with several skills and none named, 3 a skill with that name exists and was not
-# installed by this script (rerun with --force only to replace it), 4 not found.
+# installed by this script (rerun with --force only to replace it), 4 not found, 5 needs review: a skill from
+# another source than the kit is copied to ~/.cache/skill-review/<name> to be read first (rerun with --yes),
+# and update only prints the changes (rerun with --yes to apply them).
 set -u
 
-KIT=Melvynx/kit-cerveau-ia
+KIT=Hydroen/kit-cerveau-ia
 TRASH="$HOME/.cache/removed-skills"
+REVIEW="$HOME/.cache/skill-review"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 cmd="${1:-}"; [ $# -gt 0 ] && shift
-TO="" FORCE=0 ARGS=()
+TO="" FORCE=0 YES=0 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --to) TO="${2:?--to needs a folder}"; shift 2 ;;
     --force) FORCE=1; shift ;;
+    --yes) YES=1; shift ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done
@@ -133,7 +137,16 @@ install() {
     hit=0
     while IFS= read -r d; do
       if [ "$n" = all ] || [ "$(skill_name "$d")" = "$n" ] || [ "$(basename "$d")" = "$n" ]; then
-        hit=1; put "$d" || status=$?
+        hit=1
+        if [ -n "$REPO" ] && [ "$REPO" != "$KIT" ] && [ "$YES" != 1 ]; then
+          # someone else's skill: put it aside to be read before anything is installed
+          r="$REVIEW/$(skill_name "$d")"
+          rm -rf "$r" && mkdir -p "$REVIEW" && cp -R "$d" "$r" && rm -rf "$r/.git"
+          echo "review=$(skill_name "$d") -> $r (from $REPO: read it, then rerun with --yes)" >&2
+          status=5
+        else
+          put "$d" || status=$?
+        fi
       fi
     done <<< "$found"
     [ "$hit" = 1 ] || { echo "unknown=$n (not in $src)" >&2; status=4; }
@@ -173,7 +186,14 @@ case "$cmd" in
     status=0 FORCE=1
     for n in "${names[@]}"; do
       [ -f "$DEST/$n/.source" ] || { echo "skipped=$n (not installed by skill-manager)" >&2; continue; }
-      install "$(cat "$DEST/$n/.source")" || status=$?
+      if [ "$YES" = 1 ]; then install "$(cat "$DEST/$n/.source")" || status=$?; continue; fi
+      # without --yes, only show what would change
+      fetch "$(cat "$DEST/$n/.source")" || { status=$?; continue; }
+      if diff -ru -x .source -x .git "$DEST/$n" "$BASE"; then
+        echo "unchanged=$n"
+      else
+        echo "changed=$n (read the changes above, then rerun update $n --yes)" >&2; status=5
+      fi
     done
     exit $status
     ;;
